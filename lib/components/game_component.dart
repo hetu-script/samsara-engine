@@ -24,6 +24,7 @@ abstract class GameComponent extends PositionComponent
   bool get isMoving => _isMoving;
 
   bool _isVisible = true;
+  bool updateWhenOffscreen;
   @mustCallSuper
   set isVisible(bool value) => _isVisible = value;
   bool get isVisible {
@@ -56,6 +57,7 @@ abstract class GameComponent extends PositionComponent
     this.lightConfig,
     Paint? paint,
     bool isVisible = true,
+    this.updateWhenOffscreen = true,
   }) : _isVisible = isVisible {
     this.opacity = opacity;
     this.paint = paint ?? Paint()
@@ -200,6 +202,12 @@ abstract class GameComponent extends PositionComponent
     _toSize = toSize;
     _toAngle = toAngle;
     return completer.future;
+  }
+
+  @override
+  void updateTree(double dt) {
+    if (!updateWhenOffscreen && !isVisible) return;
+    super.updateTree(dt);
   }
 
   @override

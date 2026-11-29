@@ -30,6 +30,7 @@ class BorderComponent extends GameComponent {
     super.children,
     super.lightConfig,
     super.paint,
+    super.updateWhenOffscreen,
     this.borderWidth = 1.0,
     this.borderRadius = 0.0,
     Paint? borderPaint,

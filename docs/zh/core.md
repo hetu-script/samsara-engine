@@ -446,6 +446,7 @@ abstract class GameComponent extends PositionComponent
 - **具名 Paint** —— Flame 的 `HasPaint` mixin：构造函数把默认 paint 注册为 `'default'`（`getPaint()` / `setPaint(name, paint)` / `paint` 读写）。子类注册自己的，例如 `BorderComponent` 增加 `'borderPaint'`，`SpriteButton` 增加 `'hoverTintPaint'` 和 `'invalidPaint'`。
 - **不透明度** —— 通过 `HasPaint` 在默认 paint 上的 `opacity` 读写实现；实现了 Flame 的 `OpacityProvider`，因此可与 Flame 的不透明度特效及 samsara 的 `FadeEffect` 配合。
 - **可见性** —— `bool isVisible`（构造参数，默认 `true`）。getter 会把字段与非 HUD 组件的 `scene.camera.canSee(this)` 做与运算；`renderTree` 在不可见时提前返回。注意相机检查要求组件已挂载到场景中。
+- **屏外更新** —— `bool updateWhenOffscreen`（构造参数，默认 `true`）。设为 `false` 后，`updateTree` 会在组件不可见时跳过整个组件子树的更新，重新可见后不补算屏外时间。只应用于纯视觉组件；需要推进玩法或到期清理的实体应保持默认行为。
 - **HUD 检测** —— `bool get isHud`。在每次 `onMount()` 时通过沿父链查找 Flame 的 `Viewport`/`Viewfinder` 计算；HUD 组件跳过相机可见性检查，并以屏幕坐标接收指针位置。
 - **光照** —— `LightConfig? lightConfig` 字段（§8）。
 - **加载回调** —— `FutureOr<void> Function()? onAfterLoaded`；仅在首次挂载时调用一次。

@@ -84,6 +84,7 @@ class SpriteComponent2 extends BorderComponent with HandlesGesture {
     super.priority,
     super.key,
     super.lightConfig,
+    super.updateWhenOffscreen,
     bool enableGesture = false,
     double zoom = 1.0,
     this.clipMode = false,

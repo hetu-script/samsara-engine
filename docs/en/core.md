@@ -451,6 +451,7 @@ What it adds over `PositionComponent`:
 - **Named paints** — Flame's `HasPaint` mixin: the constructor registers the default paint under `'default'` (`getPaint()` / `setPaint(name, paint)` / `paint` getter-setter). Subclasses register their own, e.g. `BorderComponent` adds `'borderPaint'`, `SpriteButton` adds `'hoverTintPaint'` and `'invalidPaint'`.
 - **Opacity** — via `HasPaint`'s `opacity` getter/setter on the default paint; implements Flame's `OpacityProvider`, so it works with Flame's opacity effects and samsara's `FadeEffect`.
 - **Visibility** — `bool isVisible` (constructor arg, default `true`). The getter ANDs the field with `scene.camera.canSee(this)` for non-HUD components, and `renderTree` returns early when invisible. Note the camera check requires the component to be mounted in a scene.
+- **Offscreen updates** — `bool updateWhenOffscreen` (constructor arg, default `true`). When false, `updateTree` skips the entire component subtree while invisible and does not catch up elapsed offscreen time after it becomes visible. Use only for visual components; gameplay entities and entities that must expire should keep the default behavior.
 - **HUD detection** — `bool get isHud`. Computed once per `onMount()` by walking the parent chain for Flame's `Viewport`/`Viewfinder`; HUD components skip the camera visibility check and receive pointer positions in screen coordinates.
 - **Lighting** — `LightConfig? lightConfig` (§8).
 - **Load callback** — `FutureOr<void> Function()? onAfterLoaded`; invoked exactly once, on first mount.
