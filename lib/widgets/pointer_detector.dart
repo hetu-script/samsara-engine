@@ -256,14 +256,11 @@ class PointerDetectorState extends State<PointerDetector> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      // 不设置 cursor（保持 defer），不干扰内层任何 MouseRegion 的光标决策；
-      // 只利用 onExit 在指针离开窗口客户区的瞬间收到通知。
+      // 不设置 cursor（保持 defer），不干扰内层任何 MouseRegion 的光标决策。
       onExit: (event) {
-        // 拖动中指针离开窗口：立即强制结束拖动。
-        // MouseRegion 之间互不干扰（各自独立触发回调，不争抢命中测试），
-        // 因此不会影响项目中其他 MouseRegion 的正常工作。
         if (widget.endDragAtWindowEdge &&
-            _gestureState == _GestureState.dragStart) {
+            _gestureState == _GestureState.dragStart &&
+            _isOutsideBounds(event.position)) {
           _forceEndDrag(event);
         }
       },
@@ -475,6 +472,14 @@ class PointerDetectorState extends State<PointerDetector> {
         },
       );
     }
+  }
+
+  bool _isOutsideBounds(Offset globalPosition) {
+    if (!mounted) return false;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null || !renderBox.hasSize) return false;
+    final localPosition = renderBox.globalToLocal(globalPosition);
+    return !(Offset.zero & renderBox.size).contains(localPosition);
   }
 
   /// 指针离开窗口客户区时强制结束当前拖动：

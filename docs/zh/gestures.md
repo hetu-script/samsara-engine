@@ -48,7 +48,7 @@ Samsara 的手势系统是**完全自定义的——不使用 Flame 的任何手
 
 - **鼠标与触摸统一处理。** 点击、双击、长按、拖动（任意鼠标键）、双指缩放、鼠标悬停、滚轮滚动，全部由同一个 widget 同时识别，并流经同一条分发路径。
 - **跨组件拖放语义。** `onDragOver` / `onDragIn` 让某个组件在*另一个*组件被拖动时充当放置目标——这是按组件的 gesture mixin 无法表达的。
-- **桌面端窗口边界问题。** `endDragAtWindowEdge` 规避 Windows `SetCapture` 冻结；`resetStaleGestures` 自愈会阻断一切输入的陈旧指针记录（详见[场景级分发](#场景级分发与坐标转换)）。
+- **桌面端窗口边界问题。** `endDragAtWindowEdge` 规避 Windows `SetCapture` 冻结，并且只在指针实际超出检测器区域时结束拖动；进入覆盖在场景上方的 Flutter UI 不会中断拖动。`resetStaleGestures` 自愈会阻断一切输入的陈旧指针记录（详见[场景级分发](#场景级分发与坐标转换)）。
 
 ## 快速上手：可交互组件
 
@@ -175,7 +175,7 @@ PointerDetector(
 | `child` | `Widget?` | 被包裹的 widget |
 | `behavior` | `HitTestBehavior.deferToChild` | 传给内部 `Listener` |
 | `cursor` | `MouseCursor.defer` | **无效参数**——从未被应用（见[已知限制](#已知限制)） |
-| `endDragAtWindowEdge` | `bool`，默认 `false` | 开启后，拖动中的指针离开窗口客户区瞬间会强制结束拖动。用于规避 Windows `SetCapture` 问题：指针在客户区外持续产生 move 事件，可能挂起引擎的 Ticker。`SceneWidget` 始终开启。 |
+| `endDragAtWindowEdge` | `bool`，默认 `false` | 开启后，拖动中的指针离开窗口客户区瞬间会强制结束拖动；仅进入仍在检测器范围内的 Flutter 覆盖层不会结束拖动。用于规避 Windows `SetCapture` 问题：指针在客户区外持续产生 move 事件，可能挂起引擎的 Ticker。`SceneWidget` 始终开启。 |
 | `longPressTickTimeConsider` | `int`，默认 `400` | 长按延迟（毫秒） |
 
 ### 回调

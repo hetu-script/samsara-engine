@@ -314,14 +314,14 @@ packages:
       path: "../hetu-script/packages/hetu_script"
       relative: true
     source: path
-    version: "0.6.4"
+    version: "0.8.0"
   hetu_script_flutter:
     dependency: "direct main"
     description:
       path: "../hetu-script/packages/hetu_script_flutter"
       relative: true
     source: path
-    version: "0.1.2+1"
+    version: "0.8.0"
   hooks:
     dependency: transitive
     description:

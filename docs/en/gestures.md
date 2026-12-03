@@ -48,7 +48,7 @@ Why a custom pipeline instead of Flame's mixins:
 
 - **One unified pipeline for mouse and touch.** Tap, double-tap, long-press, drag (any mouse button), two-finger scale, mouse hover, and mouse-wheel scroll are all recognized simultaneously by the same widget and flow through the same dispatch path.
 - **Cross-component drag semantics.** `onDragOver` / `onDragIn` let a component act as a drop target while *another* component is being dragged — something per-component gesture mixins do not model.
-- **Desktop window-edge cases.** `endDragAtWindowEdge` works around a Windows `SetCapture` freeze, and `resetStaleGestures` heals stale pointer records that otherwise block all input (see [Scene-level dispatch](#scene-level-dispatch--coordinate-conversion)).
+- **Desktop window-edge cases.** `endDragAtWindowEdge` works around a Windows `SetCapture` freeze and ends a drag only when the pointer is actually outside the detector's bounds; entering a Flutter UI above the scene does not interrupt it. `resetStaleGestures` heals stale pointer records that otherwise block all input (see [Scene-level dispatch](#scene-level-dispatch--coordinate-conversion)).
 
 ## Quick start: an interactive component
 
@@ -175,7 +175,7 @@ PointerDetector(
 | `child` | `Widget?` | the wrapped widget |
 | `behavior` | `HitTestBehavior.deferToChild` | passed to the inner `Listener` |
 | `cursor` | `MouseCursor.defer` | **dead parameter** — never applied (see [Known limitations](#known-limitations)) |
-| `endDragAtWindowEdge` | `bool`, default `false` | when true, a drag is force-ended the moment the pointer leaves the window client area. Workaround for a Windows `SetCapture` issue where moves outside the client area keep arriving and can freeze the engine's ticker. `SceneWidget` always enables it. |
+| `endDragAtWindowEdge` | `bool`, default `false` | when true, a drag is force-ended the moment the pointer leaves the window client area. Entering a Flutter overlay while still within the detector's bounds does not end the drag. Workaround for a Windows `SetCapture` issue where moves outside the client area keep arriving and can freeze the engine's ticker. `SceneWidget` always enables it. |
 | `longPressTickTimeConsider` | `int`, default `400` | long-press delay in ms |
 
 ### Callbacks

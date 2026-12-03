@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:samsara/gestures.dart';
@@ -47,5 +48,89 @@ void main() {
     expect(dragUpdateCount, 1);
     await gesture.up();
     await tester.pump();
+  });
+
+  testWidgets('drag survives entering a Flutter overlay within bounds', (
+    tester,
+  ) async {
+    var dragEndCount = 0;
+    var dragUpdateCount = 0;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: PointerDetector(
+                endDragAtWindowEdge: true,
+                onDragUpdate: (_, __, ___) => dragUpdateCount++,
+                onDragEnd: (_, __, ___) => dragEndCount++,
+                child: const ColoredBox(color: Color(0xFF000000)),
+              ),
+            ),
+            const Positioned(
+              left: 500,
+              top: 250,
+              width: 100,
+              height: 100,
+              child: ColoredBox(color: Color(0xFFFFFFFF)),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      const Offset(400, 300),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump(const Duration(milliseconds: 20));
+    await gesture.moveTo(const Offset(550, 300));
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(dragEndCount, 0);
+    final updatesBeforeReturn = dragUpdateCount;
+
+    await gesture.moveTo(const Offset(450, 300));
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(dragUpdateCount, greaterThan(updatesBeforeReturn));
+    expect(dragEndCount, 0);
+
+    await gesture.up();
+    await tester.pump();
+    expect(dragEndCount, 1);
+  });
+
+  testWidgets('drag still ends when the pointer leaves the bounds', (
+    tester,
+  ) async {
+    var dragEndCount = 0;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: PointerDetector(
+          endDragAtWindowEdge: true,
+          onDragEnd: (_, __, ___) => dragEndCount++,
+          child: const ColoredBox(color: Color(0xFF000000)),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      const Offset(400, 300),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump(const Duration(milliseconds: 20));
+    await gesture.moveTo(const Offset(-20, 300));
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(dragEndCount, 1);
+
+    await gesture.up();
+    await tester.pump();
+    expect(dragEndCount, 1);
   });
 }
