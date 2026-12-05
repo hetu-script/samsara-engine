@@ -332,6 +332,7 @@ static Future<String?> show(
 | --- | --- | --- |
 | `image` / `imageId` / `placeholderId` | `null` | `ImageProvider`，或相对于 `assets/images/` 的资源 id。 |
 | `name` | `null` | 名字文本。 |
+| `nameStyle` | `null` | 可选的名字文本样式，同时作用于内侧与外侧标签；为 `null` 时保留内置默认样式。 |
 | `nameAlignment` | `AvatarNameAlignment.inside` | `inside` 把名字叠加在图标底部的色条上；`top` / `bottom` 放在图标外侧，控件高度增加 20 px。 |
 | `size` | `Size(100, 100)` | 图标尺寸。 |
 | `radius` / `borderColor` / `borderWidth` | `10` / `white54` / `2.0` | 圆角与边框。 |

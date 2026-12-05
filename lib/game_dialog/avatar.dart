@@ -19,6 +19,7 @@ class Avatar extends StatelessWidget {
   const Avatar({
     super.key,
     this.name,
+    this.nameStyle,
     this.nameAlignment = AvatarNameAlignment.inside,
     this.cursor,
     this.margin,
@@ -41,6 +42,7 @@ class Avatar extends StatelessWidget {
   final WidgetStateMouseCursor? cursor;
   final AvatarNameAlignment nameAlignment;
   final String? name;
+  final TextStyle? nameStyle;
   final EdgeInsetsGeometry? margin;
   final String? imageId;
   final String? placeholderId;
@@ -128,9 +130,10 @@ class Avatar extends StatelessWidget {
     final outsideNameWidget = Text(
       displayName.toString(),
       textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontSize: 20,
-      ),
+      style: nameStyle ??
+          const TextStyle(
+            fontSize: 20,
+          ),
     );
 
     if (nameAlignment == AvatarNameAlignment.inside) {
@@ -150,11 +153,12 @@ class Avatar extends StatelessWidget {
             child: Text(
               displayName,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.black87,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
+              style: nameStyle ??
+                  const TextStyle(
+                    color: Colors.black87,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
             ),
           ),
         ));

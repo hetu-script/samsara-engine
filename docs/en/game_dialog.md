@@ -332,6 +332,7 @@ Built by the controller from `pushScreenHint` data; defaults: barrier `Colors.bl
 | --- | --- | --- |
 | `image` / `imageId` / `placeholderId` | `null` | `ImageProvider`, or asset id relative to `assets/images/`. |
 | `name` | `null` | Name text. |
+| `nameStyle` | `null` | Optional name text style for both inside and outside labels; `null` preserves the built-in defaults. |
 | `nameAlignment` | `AvatarNameAlignment.inside` | `inside` overlays the name on the icon's bottom strip; `top` / `bottom` place it outside and grow the widget by 20 px. |
 | `size` | `Size(100, 100)` | Icon size. |
 | `radius` / `borderColor` / `borderWidth` | `10` / `white54` / `2.0` | Corner and border. |
