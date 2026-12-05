@@ -90,6 +90,7 @@ class SamsaraEngineClassBinding extends HTExternalClass {
               except: namedArgs['except'],
               arguments: namedArgs['arguments'],
               triggerOnStart: namedArgs['triggerOnStart'] ?? true,
+              triggerOnEnd: namedArgs['triggerOnEnd'] ?? false,
             );
 
       default:
@@ -119,7 +120,7 @@ external class SamsaraEngine {
   function popScene({clearCache: bool = false})
   function popSceneTill(sceneId: string, {clearCache: bool = false})
   function clearCachedScene(sceneId: string)
-  function clearAllCachedScene({except: string, arguments, triggerOnStart: bool = true})
+  function clearAllCachedScene({except: string, arguments, triggerOnStart: bool = true, triggerOnEnd: bool = false})
 }
 
 let ctx

@@ -222,11 +222,12 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
 
   /// 清除所有缓存的 Scene 实例
   /// 如果提供了 except 参数，则保留该场景，并切换到该场景
-  /// 不会触发 onEnd()
+  /// triggerOnEnd 为 true 时，对每个被移除的场景触发一次 onEnd()
   Future<void> clearAllCachedScene({
     String? except,
     dynamic arguments,
     bool triggerOnStart = false,
+    bool triggerOnEnd = false,
   }) async {
     if (except == null) {
       if (_cached.isEmpty) return;
@@ -237,10 +238,11 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
     assert(except == null || _cached.containsKey(except),
         'scene [$except] not found!');
 
-    for (final cached in _cached.values.reversed) {
+    for (final cached in _cached.values.toList().reversed) {
       if (except != null && cached.id == except) {
         continue;
       }
+      if (triggerOnEnd) cached.onEnd();
       if (scene == cached) {
         scene = null;
       }

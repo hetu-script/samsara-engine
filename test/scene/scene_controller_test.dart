@@ -96,6 +96,72 @@ void main() {
     expect(second.endCount, 1);
     expect(engine.scene, first);
   });
+
+  test('clearAllCachedScene preserves onEnd behavior by default', () async {
+    final engine = SamsaraEngine();
+    addTearDown(engine.dispose);
+    final first = _TestScene('first');
+    final second = _TestScene('second');
+    engine.registerSceneConstructor('first', (_) async => first);
+    engine.registerSceneConstructor('second', (_) async => second);
+
+    await engine.pushScene('first', triggerOnStart: false);
+    await engine.pushScene(
+      'second',
+      triggerOnStart: false,
+      triggerOnEnd: false,
+    );
+    await engine.clearAllCachedScene();
+
+    expect(first.endCount, 0);
+    expect(second.endCount, 0);
+    expect(engine.scene, isNull);
+  });
+
+  test('clearAllCachedScene can end current and cached scenes once', () async {
+    final engine = SamsaraEngine();
+    addTearDown(engine.dispose);
+    final first = _TestScene('first');
+    final second = _TestScene('second');
+    engine.registerSceneConstructor('first', (_) async => first);
+    engine.registerSceneConstructor('second', (_) async => second);
+
+    await engine.pushScene('first', triggerOnStart: false);
+    await engine.pushScene(
+      'second',
+      triggerOnStart: false,
+      triggerOnEnd: false,
+    );
+    await engine.clearAllCachedScene(triggerOnEnd: true);
+
+    expect(first.endCount, 1);
+    expect(second.endCount, 1);
+    expect(engine.scene, isNull);
+  });
+
+  test('clearAllCachedScene does not end the retained scene', () async {
+    final engine = SamsaraEngine();
+    addTearDown(engine.dispose);
+    final first = _TestScene('first');
+    final second = _TestScene('second');
+    engine.registerSceneConstructor('first', (_) async => first);
+    engine.registerSceneConstructor('second', (_) async => second);
+
+    await engine.pushScene('first', triggerOnStart: false);
+    await engine.pushScene(
+      'second',
+      triggerOnStart: false,
+      triggerOnEnd: false,
+    );
+    await engine.clearAllCachedScene(
+      except: 'first',
+      triggerOnEnd: true,
+    );
+
+    expect(first.endCount, 0);
+    expect(second.endCount, 1);
+    expect(engine.scene, first);
+  });
 }
 
 class _TestScene extends Scene {
