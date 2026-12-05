@@ -228,7 +228,8 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
     dynamic arguments,
     bool triggerOnStart = false,
   }) async {
-    assert(_cached.isNotEmpty, 'No scene to clear!');
+    if (_cached.isEmpty) return;
+
     assert(except == null || _cached.containsKey(except),
         'scene [$except] not found!');
 
