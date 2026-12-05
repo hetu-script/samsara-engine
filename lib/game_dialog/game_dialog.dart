@@ -1,9 +1,8 @@
 import 'dart:collection';
 import 'dart:async';
 
-import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:hetu_script/values.dart';
 import 'package:samsara/task.dart';
 import 'package:hetu_script/utils/uid.dart';
@@ -87,12 +86,14 @@ class SceneInfo {
 class SceneShadeInfo {
   final double fromOpacity, targetOpacity;
   final Duration duration;
+  final Color color;
   final String taskId;
 
   const SceneShadeInfo({
     required this.fromOpacity,
     required this.targetOpacity,
     required this.duration,
+    this.color = const Color(0xFF000000),
     required this.taskId,
   });
 }
@@ -101,6 +102,7 @@ class GameDialog with ChangeNotifier, TaskController {
   bool isOpened = false;
   bool presentationPaused = false;
   double sceneShadeOpacity = 0;
+  Color sceneShadeColor = const Color(0xFF000000);
   SceneShadeInfo? sceneShade;
 
   /// key是图片的asset路径
@@ -154,6 +156,7 @@ class GameDialog with ChangeNotifier, TaskController {
       isOpened = false;
       presentationPaused = false;
       sceneShadeOpacity = 0;
+      sceneShadeColor = const Color(0xFF000000);
       sceneShade = null;
       prevScene = null;
       prevIllustration = null;
@@ -185,6 +188,7 @@ class GameDialog with ChangeNotifier, TaskController {
     isOpened = false;
     presentationPaused = false;
     sceneShadeOpacity = 0;
+    sceneShadeColor = const Color(0xFF000000);
     sceneShade = null;
     prevScene = null;
     prevIllustration = null;
@@ -206,6 +210,7 @@ class GameDialog with ChangeNotifier, TaskController {
   void setSceneShade(
     double opacity, {
     Duration duration = const Duration(milliseconds: 800),
+    Color color = const Color(0xFF000000),
     bool waitForTransition = true,
   }) {
     if (!isCurrentTaskContext) return;
@@ -215,10 +220,12 @@ class GameDialog with ChangeNotifier, TaskController {
     final animated = duration > Duration.zero;
     schedule(
       () {
+        sceneShadeColor = color;
         sceneShade = SceneShadeInfo(
           fromOpacity: sceneShadeOpacity,
           targetOpacity: opacity,
           duration: duration,
+          color: color,
           taskId: taskId,
         );
         if (!animated) {

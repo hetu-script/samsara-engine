@@ -514,7 +514,9 @@ class _GameDialogShadeViewState extends State<_GameDialogShadeView>
         return AbsorbPointer(
           absorbing: opacity > 0 || info != null,
           child: ColoredBox(
-            color: Colors.black.withValues(alpha: opacity),
+            color: (info?.color ?? widget.dialog.sceneShadeColor).withValues(
+              alpha: opacity,
+            ),
           ),
         );
       },

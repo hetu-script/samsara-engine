@@ -388,6 +388,7 @@ void main() {
     dialog.setSceneShade(
       1,
       duration: const Duration(seconds: 1),
+      color: Colors.white,
       waitForTransition: false,
     );
     await tester.pump();
@@ -402,12 +403,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1100));
     expect(dialog.sceneShade, isNull);
     expect(dialog.sceneShadeOpacity, 1);
+    expect(dialog.sceneShadeColor, Colors.white);
+    expect(
+      tester.widgetList<ColoredBox>(find.byType(ColoredBox)),
+      contains(
+          isA<ColoredBox>().having((box) => box.color, 'color', Colors.white)),
+    );
 
     dialog.setSceneShade(0, duration: const Duration(seconds: 1));
     dialog.reset();
     await tester.pump();
     expect(dialog.sceneShade, isNull);
     expect(dialog.sceneShadeOpacity, 0);
+    expect(dialog.sceneShadeColor, Colors.black);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

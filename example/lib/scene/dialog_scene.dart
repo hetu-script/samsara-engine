@@ -101,7 +101,11 @@ class DialogScene extends Scene {
       position: center + Vector2(0, 280),
     );
     sceneMotionButton.onTap = (button, position) {
-      dialog.setSceneShade(1, duration: const Duration(milliseconds: 200));
+      dialog.setSceneShade(
+        1,
+        duration: const Duration(milliseconds: 200),
+        color: Colors.white,
+      );
       dialog.pushBackground(
         'pepe.png',
         motion: const SceneMotion(
@@ -114,7 +118,11 @@ class DialogScene extends Scene {
         ),
         waitForTransition: false,
       );
-      dialog.setSceneShade(0, duration: const Duration(milliseconds: 300));
+      dialog.setSceneShade(
+        0,
+        duration: const Duration(milliseconds: 300),
+        color: Colors.white,
+      );
       dialog.pushDialogRaw({
         'name': 'Pepe the Guide',
         'lines': [
