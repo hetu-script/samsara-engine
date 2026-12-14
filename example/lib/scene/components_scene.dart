@@ -246,7 +246,17 @@ class ComponentsScene extends Scene {
     return Scaffold(
       body: Stack(
         children: [
-          SceneWidget(scene: this),
+          SceneWidget(key: ObjectKey(this), scene: this),
+          Positioned(
+            top: 16,
+            right: 16,
+            child: ElevatedButton(
+              onPressed: () async {
+                await engine.replaceScene(id);
+              },
+              child: const Text('Restart scene'),
+            ),
+          ),
         ],
       ),
     );

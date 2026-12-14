@@ -205,6 +205,7 @@ void registerSceneConstructor(
 | 方法 | 行为 |
 | --- | --- |
 | `Future<Scene> pushScene(String sceneId, {String? constructorId, dynamic arguments, bool triggerOnStart = true, void Function(Scene scene)? onAfterLoaded})` | 创建（或从缓存恢复）场景，把 `sceneId` 压栈，对原场景调用 `onEnd()`（不 await），设置 `scene.onAfterLoaded`，通知监听者，然后 await `onStart(arguments)`。如果 `sceneId` 就是当前场景，除了可选地再次触发 `onStart` 外什么都不做——适合"刷新"用途。 |
+| `Future<Scene> replaceScene(String sceneId, {String? constructorId, dynamic arguments, bool triggerOnStart = true, bool triggerOnEnd = true, FutureOr<void> Function()? onAfterEnd, void Function(Scene scene)? onAfterLoaded})` | 全新实例替换当前唯一栈顶，同 ID 也重建。等待 `onEnd` 和 `onAfterEnd` 后构造，一次发布，不激活下层。省略参数重置为 `{}`。拒绝覆盖其他缓存／在栈场景和嵌套导航。退出、回调或构造失败时移除已结束栈顶，恢复下层（根场景则清空），并抛出异常；`onStart` 在提交后执行。示例见 `example/lib/scene/components_scene.dart` 的 **Restart scene**。 |
 | `Future<Scene?> popScene({bool clearCache = false})` | 弹出栈顶，对被弹出场景调用一次 `onEnd()`，可选地把场景从缓存中丢弃，然后 `switchScene` 回新的栈顶；内部切换不会重复调用被弹出场景的 `onEnd()`。只剩一个场景时拒绝操作（debug 下记录错误并返回 `null`）。 |
 | `Future<Scene?> popSceneTill(String sceneId, {bool clearCache = false})` | 持续弹出直到 `sceneId` 位于栈顶。 |
 | `Future<Scene> switchScene(String sceneId, {dynamic arguments, bool triggerOnStart = true, bool triggerOnEnd = true})` | 把 `scene` 切换到一个**已缓存**的场景（断言 `_cached.containsKey(sceneId)`），**不触碰导航栈**。`triggerOnEnd` 可跳过原场景的 `onEnd()`，供已经结束原场景的导航流程使用。 |
@@ -241,8 +242,8 @@ Scene({
 | 钩子 | 触发时机 |
 | --- | --- |
 | `onLoad()`（`@mustCallSuper`） | Flame 的挂载钩子，场景控件首次构建时调用。基类实现会根据画布尺寸设置 `bounds` 并调用 `fitScreen()`。 |
-| `onStart([dynamic arguments = const {}])`（`@mustCallSuper`，`FutureOr<void>`） | **每次进入**时调用——包括恢复缓存场景——在控制器将其设为当前场景之后，并由 `pushScene`/`switchScene` await。**首次**进入时它在 `onLoad` *之前*执行，因此**不要在这里做组件操作**；它适合用来解冻/恢复之前冻结的状态与数据。基类实现会通过场景的 `bgm` 对象播放 `bgmFile`。 |
-| `onEnd()`（`@mustCallSuper`） | 场景失去焦点时调用（由 `pushScene`/`switchScene`/`popScene` 触发，**不 await**）。资源**不会**释放——除非带 `clearCache: true` pop，否则场景留在缓存中。基类实现会停止 BGM。 |
+| `onStart([dynamic arguments = const {}])`（`@mustCallSuper`，`FutureOr<void>`） | **每次进入**时调用——包括恢复缓存场景——在控制器将其设为当前场景之后，并由 `pushScene`/`switchScene`/`replaceScene` await。**首次**进入时它在 `onLoad` *之前*执行，因此**不要在这里做组件操作**；它适合用来解冻/恢复之前冻结的状态与数据。基类实现会通过场景的 `bgm` 对象播放 `bgmFile`。 |
+| `onEnd()`（`@mustCallSuper`） | 场景失去焦点时调用（由 `pushScene`/`switchScene`/`popScene` 触发，**不 await**）。资源**不会**释放——除非带 `clearCache: true` pop，否则场景留在缓存中。`replaceScene` 则等待此钩子完成并移除旧实例。基类实现会停止 BGM。 |
 | `onMount()`（`@mustCallSuper`） | 在首次挂载时触发一次 `onAfterLoaded`（由 `_isFirstLoad` 保护）。 |
 
 注意：

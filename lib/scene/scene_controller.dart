@@ -106,6 +106,7 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
     bool triggerOnEnd = true,
     void Function(Scene scene)? onAfterLoaded,
   }) async {
+    _checkNotReplacing();
     if (scene?.id != sceneId) {
       if (triggerOnEnd) scene?.onEnd();
       _sceneStack.add(sceneId);
@@ -130,6 +131,92 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
     return scene!;
   }
 
+  bool _replacing = false;
+
+  void _checkNotReplacing() {
+    if (_replacing) throw StateError('Scene replacement is in progress');
+  }
+
+  /// 用全新实例替换当前栈顶，不恢复下层场景。即使 ID 相同也重新构造。
+  /// 等待旧场景退出后执行 [onAfterEnd]，再构造新场景。省略参数时不继承旧参数。
+  /// 退出后若构造失败，移除已结束的栈顶，恢复下层场景并向调用方抛出异常。
+  Future<Scene> replaceScene(
+    String sceneId, {
+    String? constructorId,
+    dynamic arguments,
+    bool triggerOnStart = true,
+    bool triggerOnEnd = true,
+    FutureOr<void> Function()? onAfterEnd,
+    void Function(Scene scene)? onAfterLoaded,
+  }) async {
+    _checkNotReplacing();
+    final old = scene;
+    if (old == null ||
+        !identical(old, lastScene) ||
+        _sceneStack.where((id) => id == old.id).length != 1) {
+      throw StateError('Replacement requires a unique active stack top');
+    }
+    if (sceneId != old.id &&
+        (hasScene(sceneId) || hasSceneInSequence(sceneId))) {
+      throw StateError('Scene [$sceneId] is already cached or stacked');
+    }
+    final alias = constructorId ?? _cachedConstructorIds[sceneId];
+    final constructor = _constructors[alias ?? sceneId];
+    if (constructor == null) {
+      throw StateError('No constructor for [${alias ?? sceneId}]');
+    }
+    final args = arguments ?? const {};
+    _replacing = true;
+    try {
+      // Keep the old widget mounted until the new instance is ready to publish.
+      // Do not use _createScene: its same-ID cache hit would reuse the old game.
+      late final Scene next;
+      try {
+        if (triggerOnEnd) await old.onEnd();
+        if (onAfterEnd != null) await onAfterEnd();
+        next = await constructor(args);
+        if (next.id != sceneId || identical(next, old)) {
+          throw StateError('Expected a fresh scene with ID [$sceneId]');
+        }
+      } catch (exception, trace) {
+        error(
+            'Could not replace [${old.id}] with [$sceneId]: $exception\n$trace');
+        _removeReplacedScene(old);
+        final fallback = lastScene;
+        scene = fallback;
+        notifyListeners();
+        if (fallback != null) {
+          await fallback.onStart(_cachedArguments[fallback.id] ?? const {});
+        }
+        rethrow;
+      }
+      _removeReplacedScene(old);
+      _sceneStack.add(sceneId);
+      _cached[sceneId] = next;
+      if (alias != null) _cachedConstructorIds[sceneId] = alias;
+      if (arguments != null) {
+        _cachedArguments[sceneId] = arguments;
+      } else {
+        _cachedArguments.remove(sceneId);
+      }
+      next.onAfterLoaded = onAfterLoaded;
+      scene = next;
+      notifyListeners();
+      if (triggerOnStart) await next.onStart(args);
+      return next;
+    } finally {
+      _replacing = false;
+    }
+  }
+
+  void _removeReplacedScene(Scene old) {
+    old.onAfterLoaded = null;
+    _sceneStack.removeLast();
+    _cached.remove(old.id);
+    _cachedArguments.remove(old.id);
+    _cachedConstructorIds.remove(old.id);
+  }
+
   /// 获取一个之前已经构建过的场景
   /// 使用此方法不会改变场景序列
   /// 在明确已经创建该场景的资源，并且不需要使用场景序列时，使用此函数
@@ -142,6 +229,7 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
     bool triggerOnStart = true,
     bool triggerOnEnd = true,
   }) async {
+    _checkNotReplacing();
     assert(_cached.containsKey(sceneId), 'scene [$sceneId] not found!');
     if (scene?.id != sceneId) {
       if (triggerOnEnd) {
@@ -167,6 +255,7 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
 
   /// 回退到当前场景序列的上一个场景
   Future<Scene?> popScene({bool clearCache = false}) async {
+    _checkNotReplacing();
     assert(_sceneStack.isNotEmpty && _sceneStack.last == scene?.id);
     if (_sceneStack.length <= 1) {
       if (kDebugMode) {
@@ -203,6 +292,7 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
 
   /// delete a previously cached scene
   void clearCachedScene(String sceneId) {
+    _checkNotReplacing();
     if (!_cached.containsKey(sceneId)) return;
     // assert(_cached.containsKey(sceneId), 'scene [$sceneId] not found!');
 
@@ -229,6 +319,7 @@ abstract class SceneController with ChangeNotifier implements HTLogger {
     bool triggerOnStart = false,
     bool triggerOnEnd = false,
   }) async {
+    _checkNotReplacing();
     if (except == null) {
       if (_cached.isEmpty) return;
     } else {
